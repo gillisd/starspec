@@ -6,6 +6,7 @@ Gem::Specification.new do |spec|
   spec.authors = ["David Gillis"]
   spec.email = ["david@flipmine.com"]
   spec.summary = "Parallel RSpec runner for I/O-bound Rails suites using threaded Actors with per-Actor database connections"
+  spec.homepage = "https://github.com/gillisd/starspec"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 4.0.1"
 
@@ -23,5 +24,9 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   spec.add_dependency "zeitwerk"
+
+  spec.metadata["homepage_uri"] = spec.homepage
+  spec.metadata["source_code_uri"] = spec.homepage
+  spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
   spec.metadata["rubygems_mfa_required"] = "true"
 end
