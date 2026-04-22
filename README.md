@@ -1,25 +1,45 @@
-# Starspec
+# starspec
 
-Parallel RSpec runner for I/O-bound Rails suites using threaded Actors with per-Actor database connections
+Parallel RSpec runner for I/O-bound Rails suites. Runs specs concurrently across threaded Actors, each with its own ActiveRecord Connection, relying on PostgreSQL's native MVCC for test isolation. No forking, no per-worker Rails boot, no per-worker test database.
+
+**Status:** pre-alpha. Design and validation planning complete; implementation in progress.
+
+## How it differs
+
+- **One process, N Actors.** Actors are Ruby threads, each running examples in a transaction that rolls back at the end. PG handles cross-Actor isolation natively.
+- **SystemTests supported in parallel.** A cookie-based `ActorContext` transport lets the PumaRequestThread handling a Capybara request borrow the originating Actor's Connection, so the test sees its own uncommitted writes across the thread boundary. The mechanism generalizes to other transports (Sidekiq, ActiveJob, ActionCable) via pluggable adapters.
+- **Small, targeted monkey-patch.** ~10 lines prepending a module onto `ActiveRecord::ConnectionAdapters::ConnectionPool`. No `pin_connection!`, no fight with `teardown_fixtures`.
+
+## Docs
+
+- [`docs/DESIGN.md`](docs/DESIGN.md) — authoritative design (Actor pattern, ConnectionBorrowing, ActorContext, cookie transport, scope boundaries).
+- [`docs/GLOSSARY.md`](docs/GLOSSARY.md) — precise terminology (TestProcess, Actor, Connection, PumaRequestThread, etc.).
+- [`docs/investigation/`](docs/investigation/) — notes from the spike investigation that produced the current design.
 
 ## Installation
 
-Install the gem and add to the application's Gemfile by executing:
+```
+bundle add starspec
+```
 
-    $ bundle add starspec
+or
 
-If bundler is not being used to manage dependencies, install the gem by executing:
-
-    $ gem install starspec
+```
+gem install starspec
+```
 
 ## Usage
 
-TODO: Write usage instructions here.
+TODO.
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests.
+```
+bin/setup          # install dependencies
+bundle exec rspec  # run the gem's own specs
+rake build         # build .gem into pkg/
+```
 
 ## License
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
+MIT. See [LICENSE.txt](LICENSE.txt).
